@@ -70,14 +70,17 @@ class serialalu_input_monitor extends uvm_monitor;
 	virtual serialalu_if vif;
 
 	serialalu_transaction expected_transaction;
-	
-	// Holds the sampled inputs used by the coverage group.
-	serialalu_transaction coverage_transaction;
 
-	// Cross the two operands to track which input combinations were exercised.
-	covergroup serialalu_cg;
-      		operand_a_cp: coverpoint coverage_transaction.operand_a;
-      		operand_b_cp: coverpoint coverage_transaction.operand_b;
+	// Coverage
+	//NOTE: Verilator doesn't support coverpoint referencing enclosing class member.
+	//So, we can't have this style of coverpoints: txn.operand_b.
+	//So, we have to pass the variables to cover to the sample().
+	covergroup serialalu_cg with function sample(
+		bit [1:0] sampled_operand_a,
+		bit [1:0] sampled_operand_b
+	);
+		operand_a_cp: coverpoint sampled_operand_a;
+		operand_b_cp: coverpoint sampled_operand_b;
 		cross operand_a_cp, operand_b_cp;
 	endgroup: serialalu_cg
 
@@ -133,10 +136,11 @@ class serialalu_input_monitor extends uvm_monitor;
 
 							// Predict the expected sum from the captured input bits.
 							predictor();
-							coverage_transaction = expected_transaction;
 
-							//Coverage
-							serialalu_cg.sample();
+							serialalu_cg.sample(
+								expected_transaction.operand_a,
+								expected_transaction.operand_b
+							);
 
 							//Send the transaction to the analysis port
 							expected_ap.write(expected_transaction);
