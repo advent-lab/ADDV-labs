@@ -1,53 +1,53 @@
-// Compares DUT output transactions against sums predicted from sampled inputs.
-`uvm_analysis_imp_decl(_before)
-`uvm_analysis_imp_decl(_after)
+// Compares observed DUT results against expected sums predicted from inputs.
+`uvm_analysis_imp_decl(_expected)
+`uvm_analysis_imp_decl(_observed)
 
 class serialalu_scoreboard extends uvm_scoreboard;
 	`uvm_component_utils(serialalu_scoreboard)
 
-	uvm_analysis_export #(serialalu_transaction) sb_export_before;
-	uvm_analysis_export #(serialalu_transaction) sb_export_after;
+	uvm_analysis_export #(serialalu_transaction) expected_export;
+	uvm_analysis_export #(serialalu_transaction) observed_export;
 
-	uvm_tlm_analysis_fifo #(serialalu_transaction) before_fifo;
-	uvm_tlm_analysis_fifo #(serialalu_transaction) after_fifo;
+	uvm_tlm_analysis_fifo #(serialalu_transaction) expected_fifo;
+	uvm_tlm_analysis_fifo #(serialalu_transaction) observed_fifo;
 
-	serialalu_transaction transaction_before;
-	serialalu_transaction transaction_after;
+	serialalu_transaction expected_transaction;
+	serialalu_transaction observed_transaction;
 
 	function new(string name, uvm_component parent);
 		super.new(name, parent);
 
-		transaction_before	= new("transaction_before");
-		transaction_after	= new("transaction_after");
+		expected_transaction = new("expected_transaction");
+		observed_transaction = new("observed_transaction");
 	endfunction: new
 
 	function void build_phase(uvm_phase phase);
 		super.build_phase(phase);
 
-		sb_export_before	= new("sb_export_before", this);
-		sb_export_after		= new("sb_export_after", this);
+		expected_export = new("expected_export", this);
+		observed_export = new("observed_export", this);
 
-   		before_fifo		= new("before_fifo", this);
-		after_fifo		= new("after_fifo", this);
+		expected_fifo = new("expected_fifo", this);
+		observed_fifo = new("observed_fifo", this);
 	endfunction: build_phase
 
 	function void connect_phase(uvm_phase phase);
 		// Buffer each monitor stream until a matching pair is available.
-		sb_export_before.connect(before_fifo.analysis_export);
-		sb_export_after.connect(after_fifo.analysis_export);
+		expected_export.connect(expected_fifo.analysis_export);
+		observed_export.connect(observed_fifo.analysis_export);
 	endfunction: connect_phase
 
 	task run();
 		forever begin
-			before_fifo.get(transaction_before);
-			after_fifo.get(transaction_after);
+			expected_fifo.get(expected_transaction);
+			observed_fifo.get(observed_transaction);
 			
 			compare();
 		end
 	endtask: run
 
 	virtual function void compare();
-		if(transaction_before.out == transaction_after.out) begin
+		if(expected_transaction.out == observed_transaction.out) begin
 			`uvm_info("compare", {"Test: OK!"}, UVM_LOW);
 		end else begin
 			`uvm_info("compare", {"Test: Fail!"}, UVM_LOW);

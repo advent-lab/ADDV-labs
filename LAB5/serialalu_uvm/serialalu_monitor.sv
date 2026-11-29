@@ -1,8 +1,8 @@
-// Samples completed DUT results and independently predicts results from inputs.
-class serialalu_monitor_before extends uvm_monitor;
-	`uvm_component_utils(serialalu_monitor_before)
+// Observes the DUT's serial output and publishes the assembled result.
+class serialalu_output_monitor extends uvm_monitor;
+	`uvm_component_utils(serialalu_output_monitor)
 
-	uvm_analysis_port#(serialalu_transaction) mon_ap_before;
+	uvm_analysis_port#(serialalu_transaction) observed_ap;
 
 	virtual serialalu_if vif;
 
@@ -15,7 +15,7 @@ class serialalu_monitor_before extends uvm_monitor;
 
 		void'(uvm_resource_db#(virtual serialalu_if)::read_by_name
 			(.scope("ifs"), .name("serialalu_if"), .val(vif)));
-		mon_ap_before = new(.name("mon_ap_before"), .parent(this));
+		observed_ap = new(.name("observed_ap"), .parent(this));
 	endfunction: build_phase
 
 	task run_phase(uvm_phase phase);
@@ -52,19 +52,20 @@ class serialalu_monitor_before extends uvm_monitor;
 							counter_mon = 0;
 
 							// Publish the three serial output bits as one transaction.
-							mon_ap_before.write(sa_tx);
+							observed_ap.write(sa_tx);
 						end
 					end
 				end
 			end
 		end
 	endtask: run_phase
-endclass: serialalu_monitor_before
+endclass: serialalu_output_monitor
 
-class serialalu_monitor_after extends uvm_monitor;
-	`uvm_component_utils(serialalu_monitor_after)
+// Samples input operands, predicts their sum, and tracks input coverage.
+class serialalu_input_monitor extends uvm_monitor;
+	`uvm_component_utils(serialalu_input_monitor)
 
-	uvm_analysis_port#(serialalu_transaction) mon_ap_after;
+	uvm_analysis_port#(serialalu_transaction) expected_ap;
 
 	virtual serialalu_if vif;
 
@@ -90,7 +91,7 @@ class serialalu_monitor_after extends uvm_monitor;
 
 		void'(uvm_resource_db#(virtual serialalu_if)::read_by_name
 			(.scope("ifs"), .name("serialalu_if"), .val(vif)));
-		mon_ap_after= new(.name("mon_ap_after"), .parent(this));
+		expected_ap = new(.name("expected_ap"), .parent(this));
 	endfunction: build_phase
 
 	task run_phase(uvm_phase phase);
@@ -140,7 +141,7 @@ class serialalu_monitor_after extends uvm_monitor;
 							serialalu_cg.sample();
 
 							//Send the transaction to the analysis port
-							mon_ap_after.write(sa_tx);
+							expected_ap.write(sa_tx);
 						end
 					end
 				end
@@ -151,4 +152,4 @@ class serialalu_monitor_after extends uvm_monitor;
 	virtual function void predictor();
 		sa_tx.out = sa_tx.ina + sa_tx.inb;
 	endfunction: predictor
-endclass: serialalu_monitor_after
+endclass: serialalu_input_monitor

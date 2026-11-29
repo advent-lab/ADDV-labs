@@ -17,7 +17,7 @@ class serialalu_env extends uvm_env;
 
 	function void connect_phase(uvm_phase phase);
 		super.connect_phase(phase);
-		sa_agent.agent_ap_before.connect(sa_sb.sb_export_before);
-		sa_agent.agent_ap_after.connect(sa_sb.sb_export_after);
+		sa_agent.expected_ap.connect(sa_sb.expected_export);
+		sa_agent.observed_ap.connect(sa_sb.observed_export);
 	endfunction: connect_phase
 endclass: serialalu_env
