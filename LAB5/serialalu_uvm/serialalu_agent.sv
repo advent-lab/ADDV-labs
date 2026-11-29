@@ -1,3 +1,4 @@
+// Groups the sequencer, driver, and both input/output monitors into one agent.
 class serialalu_agent extends uvm_agent;
 	`uvm_component_utils(serialalu_agent)
 
@@ -28,6 +29,7 @@ class serialalu_agent extends uvm_agent;
 	function void connect_phase(uvm_phase phase);
 		super.connect_phase(phase);
 		
+		// Route stimulus from the sequencer and observations to the environment.
 		sa_drvr.seq_item_port.connect(sa_seqr.seq_item_export);
 		sa_mon_before.mon_ap_before.connect(agent_ap_before);
 		sa_mon_after.mon_ap_after.connect(agent_ap_after);

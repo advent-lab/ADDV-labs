@@ -1,3 +1,4 @@
+// Creates the environment and runs the randomized serialalu sequence.
 class serialalu_test extends uvm_test;
 		`uvm_component_utils(serialalu_test)
 
@@ -20,6 +21,7 @@ class serialalu_test extends uvm_test;
 		task run_phase(uvm_phase phase);
 			serialalu_sequence sa_seq;
 
+			// Keep the test alive until every generated item has been driven.
 			phase.raise_objection(.obj(this));
 				sa_seq = serialalu_sequence::type_id::create(.name("sa_seq"), .contxt(get_full_name()));
 				assert(sa_seq.randomize());

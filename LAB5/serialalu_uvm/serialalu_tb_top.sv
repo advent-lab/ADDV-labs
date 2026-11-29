@@ -2,6 +2,7 @@
 `include "serialalu.v"
 `include "serialalu_if.sv"
 
+// Instantiates the DUT/interface and configures the clock, reset, and UVM test.
 module serialalu_tb_top;
 	import uvm_pkg::*;
 
@@ -19,6 +20,7 @@ module serialalu_tb_top;
 			vif.sig_out);
 
 	initial begin
+		// Make the virtual interface available to the UVM driver and monitors.
 		//Registers the Interface in the configuration block so that other
 		//blocks can use it
 		uvm_resource_db#(virtual serialalu_if)::set
@@ -33,6 +35,7 @@ module serialalu_tb_top;
 	always #5 clk = ~clk;
 	always_comb vif.sig_clock = clk;
 
+	// Hold synchronous reset for two rising edges, then release on a falling edge.
 	initial begin
 		vif.sig_reset_n = 1'b0;
 		repeat (2) @(posedge vif.sig_clock);

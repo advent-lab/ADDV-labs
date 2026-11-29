@@ -1,3 +1,4 @@
+// Compares DUT output transactions against sums predicted from sampled inputs.
 `uvm_analysis_imp_decl(_before)
 `uvm_analysis_imp_decl(_after)
 
@@ -31,6 +32,7 @@ class serialalu_scoreboard extends uvm_scoreboard;
 	endfunction: build_phase
 
 	function void connect_phase(uvm_phase phase);
+		// Buffer each monitor stream until a matching pair is available.
 		sb_export_before.connect(before_fifo.analysis_export);
 		sb_export_after.connect(after_fifo.analysis_export);
 	endfunction: connect_phase

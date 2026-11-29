@@ -1,3 +1,4 @@
+// Samples completed DUT results and independently predicts results from inputs.
 class serialalu_monitor_before extends uvm_monitor;
 	`uvm_component_utils(serialalu_monitor_before)
 
@@ -50,7 +51,7 @@ class serialalu_monitor_before extends uvm_monitor;
 							state = 0;
 							counter_mon = 0;
 
-							//Send the transaction to the analysis port
+							// Publish the three serial output bits as one transaction.
 							mon_ap_before.write(sa_tx);
 						end
 					end
@@ -69,10 +70,10 @@ class serialalu_monitor_after extends uvm_monitor;
 
 	serialalu_transaction sa_tx;
 	
-	//For coverage
+	// Holds the sampled inputs used by the coverage group.
 	serialalu_transaction sa_tx_cg;
 
-	//Define coverpoints
+	// Cross the two operands to track which input combinations were exercised.
 	covergroup serialalu_cg;
       		ina_cp:     coverpoint sa_tx_cg.ina;
       		inb_cp:     coverpoint sa_tx_cg.inb;
@@ -131,7 +132,7 @@ class serialalu_monitor_after extends uvm_monitor;
 							state = 0;
 							counter_mon = 0;
 
-							//Predict the result
+							// Predict the expected sum from the captured input bits.
 							predictor();
 							sa_tx_cg = sa_tx;
 

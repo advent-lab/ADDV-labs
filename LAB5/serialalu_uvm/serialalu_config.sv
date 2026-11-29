@@ -1,3 +1,4 @@
+// Extension point for settings shared with serialalu verification components.
 class serialalu_configuration extends uvm_object;
 	`uvm_object_utils(serialalu_configuration)
 

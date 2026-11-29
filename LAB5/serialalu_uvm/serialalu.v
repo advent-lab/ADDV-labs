@@ -1,3 +1,5 @@
+// Serially accumulates two 2-bit operands and shifts the 3-bit sum to out.
+// rst_n is an active-low synchronous reset.
 module serialalu(input wire clk,
 		   input wire rst_n,
 

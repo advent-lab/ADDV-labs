@@ -1,3 +1,4 @@
+// Drives each sequence item as a start pulse followed by two serial input bits.
 class serialalu_driver extends uvm_driver#(serialalu_transaction);
 	`uvm_component_utils(serialalu_driver)
 
@@ -24,6 +25,7 @@ class serialalu_driver extends uvm_driver#(serialalu_transaction);
 		vif.sig_ina = 1'b0;
 		vif.sig_inb = 1'b0;
 		vif.sig_en_i = 1'b0;
+		// Do not begin a transaction until the top-level reset has been released.
 		wait (vif.sig_reset_n === 1'b1);
 
 		forever begin
@@ -48,6 +50,7 @@ class serialalu_driver extends uvm_driver#(serialalu_transaction);
 
 				case(state)
 					1: begin
+						// Send the most-significant operand bit first.
 						vif.sig_ina = sa_tx.ina[1];
 						vif.sig_inb = sa_tx.inb[1];
 

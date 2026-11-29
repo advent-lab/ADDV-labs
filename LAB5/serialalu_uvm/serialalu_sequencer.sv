@@ -1,3 +1,4 @@
+// A transaction carries two 2-bit operands and a 3-bit result field.
 class serialalu_transaction extends uvm_sequence_item;
 	rand bit[1:0] ina;
 	rand bit[1:0] inb;
@@ -24,6 +25,7 @@ class serialalu_sequence extends uvm_sequence#(serialalu_transaction);
 	task body();
 		serialalu_transaction sa_tx;
 		
+		// Generate a batch of randomized operand pairs for the test.
 		repeat(15) begin
 		sa_tx = serialalu_transaction::type_id::create(.name("sa_tx"), .contxt(get_full_name()));
 

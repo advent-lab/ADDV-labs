@@ -1,3 +1,4 @@
+// Collects the transaction, sequence, and UVM component definitions for the testbench.
 package serialalu_pkg;
 	import uvm_pkg::*;
 

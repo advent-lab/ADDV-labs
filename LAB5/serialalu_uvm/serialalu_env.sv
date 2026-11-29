@@ -1,3 +1,4 @@
+// Builds the verification agent and scoreboard and connects their analysis ports.
 class serialalu_env extends uvm_env;
 	`uvm_component_utils(serialalu_env)
 
