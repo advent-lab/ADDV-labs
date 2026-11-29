@@ -41,4 +41,3 @@ class serialalu_sequence extends uvm_sequence#(serialalu_transaction);
 	endtask: body
 endclass: serialalu_sequence
 
-typedef uvm_sequencer#(serialalu_transaction) serialalu_sequencer;

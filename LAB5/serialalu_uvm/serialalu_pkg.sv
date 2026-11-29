@@ -2,7 +2,8 @@
 package serialalu_pkg;
 	import uvm_pkg::*;
 
-	`include "serialalu_sequencer.sv"
+	`include "serialalu_sequence.sv"
+	typedef uvm_sequencer#(serialalu_transaction) serialalu_sequencer;
 	`include "serialalu_monitor.sv"
 	`include "serialalu_driver.sv"
 	`include "serialalu_agent.sv"
