@@ -21,6 +21,7 @@ class serialalu_driver extends uvm_driver#(serialalu_transaction);
 
 	virtual task drive();
 		serialalu_transaction transaction;
+		bit [1:0] operand_a_shift, operand_b_shift;
 		integer cycle_count = 0, driver_state = 0;
 		vif.sig_ina = 1'b0;
 		vif.sig_inb = 1'b0;
@@ -32,6 +33,8 @@ class serialalu_driver extends uvm_driver#(serialalu_transaction);
 			if(cycle_count==0)
 			begin
 				seq_item_port.get_next_item(transaction);
+				operand_a_shift = transaction.operand_a;
+				operand_b_shift = transaction.operand_b;
 			end
 
 			@(posedge vif.sig_clock)
@@ -50,11 +53,11 @@ class serialalu_driver extends uvm_driver#(serialalu_transaction);
 				case(driver_state)
 					1: begin
 						// Send the most-significant operand bit first.
-						vif.sig_ina = transaction.operand_a[1];
-						vif.sig_inb = transaction.operand_b[1];
+						vif.sig_ina = operand_a_shift[1];
+						vif.sig_inb = operand_b_shift[1];
 
-						transaction.operand_a = transaction.operand_a << 1;
-						transaction.operand_b = transaction.operand_b << 1;
+						operand_a_shift = operand_a_shift << 1;
+						operand_b_shift = operand_b_shift << 1;
 						
 						cycle_count = cycle_count + 1;
 						if(cycle_count==2) driver_state = 2;

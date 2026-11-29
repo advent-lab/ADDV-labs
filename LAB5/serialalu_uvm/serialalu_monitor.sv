@@ -22,8 +22,6 @@ class serialalu_output_monitor extends uvm_monitor;
 		integer result_bit_count = 0, output_capture_state = 0;
 
 		serialalu_transaction observed_transaction;
-		observed_transaction = serialalu_transaction::type_id::create
-			(.name("observed_transaction"), .contxt(get_full_name()));
 
 		forever begin
 			@(posedge vif.sig_clock)
@@ -31,11 +29,13 @@ class serialalu_output_monitor extends uvm_monitor;
 				if (!vif.sig_reset_n) begin
 					output_capture_state = 0;
 					result_bit_count = 0;
-					observed_transaction.result = 3'b000;
+					observed_transaction = null;
 				end
 				else begin
 					if(vif.sig_en_o==1'b1)
 					begin
+						observed_transaction = serialalu_transaction::type_id::create
+							(.name("observed_transaction"), .contxt(get_full_name()));
 						output_capture_state = 3;
 					end
 
@@ -96,8 +96,6 @@ class serialalu_input_monitor extends uvm_monitor;
 
 	task run_phase(uvm_phase phase);
 		integer operand_bit_count = 0, input_capture_state = 0;
-		expected_transaction = serialalu_transaction::type_id::create
-			(.name("expected_transaction"), .contxt(get_full_name()));
 
 		forever begin
 			@(posedge vif.sig_clock)
@@ -105,13 +103,13 @@ class serialalu_input_monitor extends uvm_monitor;
 				if (!vif.sig_reset_n) begin
 					input_capture_state = 0;
 					operand_bit_count = 0;
-					expected_transaction.operand_a = 2'b00;
-					expected_transaction.operand_b = 2'b00;
-					expected_transaction.result = 3'b000;
+					expected_transaction = null;
 				end
 				else begin
 					if(vif.sig_en_i==1'b1)
 					begin
+						expected_transaction = serialalu_transaction::type_id::create
+							(.name("expected_transaction"), .contxt(get_full_name()));
 						input_capture_state = 1;
 						expected_transaction.operand_a = 2'b00;
 						expected_transaction.operand_b = 2'b00;

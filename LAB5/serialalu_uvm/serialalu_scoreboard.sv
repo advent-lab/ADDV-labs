@@ -37,14 +37,15 @@ class serialalu_scoreboard extends uvm_scoreboard;
 		observed_export.connect(observed_fifo.analysis_export);
 	endfunction: connect_phase
 
-	task run();
+	task run_phase(uvm_phase phase);
+		super.run_phase(phase);
 		forever begin
 			expected_fifo.get(expected_transaction);
 			observed_fifo.get(observed_transaction);
 			
 			compare();
 		end
-	endtask: run
+	endtask: run_phase
 
 	virtual function void compare();
 		if(expected_transaction.result == observed_transaction.result) begin
