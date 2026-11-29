@@ -43,7 +43,7 @@ gui:
 
 # Compile and run the testbench with Verilator's binary backend.
 verilator:
-	${VERILATOR} -Wno-fatal --sv -j 4 +incdir+${UVM_HOME} +define+UVM_NO_DPI +incdir+. \
+	${VERILATOR} -Wno-fatal --assert --coverage --sv -j 4 +incdir+${UVM_HOME} +define+UVM_NO_DPI +incdir+. \
 	${UVM_HOME}/uvm_pkg.sv ${TB_TOP}.sv --top-module ${TB_TOP} --binary --trace
 	./obj_dir/V${TB_TOP} +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(UVM_VERBOSITY)
 
