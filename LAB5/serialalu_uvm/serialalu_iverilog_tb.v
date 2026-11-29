@@ -12,7 +12,7 @@ module serialalu_iverilog_tb;
 
 	serialalu dut(clk, rst_n, en_i, ina, inb, en_o, out);
 
-	always #5 clk = ~clk;
+	initial forever #5 clk = ~clk;
 
 	initial begin
 		$dumpfile("waves.vcd");

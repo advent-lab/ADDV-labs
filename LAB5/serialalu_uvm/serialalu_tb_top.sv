@@ -1,5 +1,5 @@
 `include "serialalu_pkg.sv"
-`include "serialalu.v"
+`include "serialalu.sv"
 `include "serialalu_if.sv"
 
 // Instantiates the DUT/interface and configures the clock, reset, and UVM test.
@@ -32,7 +32,7 @@ module serialalu_tb_top;
 	end
 
 	//Clock generation
-	always #5 clk = ~clk;
+	initial forever #5 clk = ~clk;
 	always_comb vif.sig_clock = clk;
 
 	// Hold synchronous reset for two rising edges, then release on a falling edge.

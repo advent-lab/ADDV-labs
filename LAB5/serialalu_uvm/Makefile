@@ -50,7 +50,7 @@ verilator:
 # Run a standalone RTL smoke test; Icarus does not support UVM.
 iverilog:
 	$(IVERILOG) -g2012 -s serialalu_iverilog_tb -o $(IVERILOG_OUT) \
-		serialalu.v serialalu_iverilog_tb.v
+		serialalu.sv serialalu_iverilog_tb.v
 	$(VVP) $(IVERILOG_OUT)
 
 # Re-run the Icarus smoke test, then open its VCD waveform.
