@@ -2,7 +2,7 @@
 class serialalu_test extends uvm_test;
 		`uvm_component_utils(serialalu_test)
 
-		serialalu_env sa_env;
+		serialalu_env env;
 
 		function new(string name, uvm_component parent);
 			super.new(name, parent);
@@ -10,7 +10,7 @@ class serialalu_test extends uvm_test;
 
 		function void build_phase(uvm_phase phase);
 			super.build_phase(phase);
-			sa_env = serialalu_env::type_id::create(.name("sa_env"), .parent(this));
+			env = serialalu_env::type_id::create(.name("env"), .parent(this));
 		endfunction: build_phase
 
 		function void end_of_elaboration_phase(uvm_phase phase);
@@ -19,13 +19,14 @@ class serialalu_test extends uvm_test;
 		endfunction: end_of_elaboration_phase
 
 		task run_phase(uvm_phase phase);
-			serialalu_sequence sa_seq;
+			serialalu_sequence stimulus_sequence;
 
 			// Keep the test alive until every generated item has been driven.
 			phase.raise_objection(.obj(this));
-				sa_seq = serialalu_sequence::type_id::create(.name("sa_seq"), .contxt(get_full_name()));
-				assert(sa_seq.randomize());
-				sa_seq.start(sa_env.sa_agent.sa_seqr);
+				stimulus_sequence = serialalu_sequence::type_id::create(
+					.name("stimulus_sequence"), .contxt(get_full_name()));
+				assert(stimulus_sequence.randomize());
+				stimulus_sequence.start(env.agent.sequencer);
 			phase.drop_objection(.obj(this));
 		endtask: run_phase
 endclass: serialalu_test

@@ -20,8 +20,8 @@ class serialalu_driver extends uvm_driver#(serialalu_transaction);
 	endtask: run_phase
 
 	virtual task drive();
-		serialalu_transaction sa_tx;
-		integer counter = 0, state = 0;
+		serialalu_transaction transaction;
+		integer cycle_count = 0, driver_state = 0;
 		vif.sig_ina = 1'b0;
 		vif.sig_inb = 1'b0;
 		vif.sig_en_i = 1'b0;
@@ -29,47 +29,46 @@ class serialalu_driver extends uvm_driver#(serialalu_transaction);
 		wait (vif.sig_reset_n === 1'b1);
 
 		forever begin
-			if(counter==0)
+			if(cycle_count==0)
 			begin
-				seq_item_port.get_next_item(sa_tx);
-				//`uvm_info("sa_driver", sa_tx.sprint(), UVM_LOW);
+				seq_item_port.get_next_item(transaction);
 			end
 
 			@(posedge vif.sig_clock)
 			begin
-				if(counter==0)
+				if(cycle_count==0)
 				begin
 					vif.sig_en_i = 1'b1;
-					state = 1;
+					driver_state = 1;
 				end
 
-				if(counter==1)
+				if(cycle_count==1)
 				begin
 					vif.sig_en_i = 1'b0;
 				end
 
-				case(state)
+				case(driver_state)
 					1: begin
 						// Send the most-significant operand bit first.
-						vif.sig_ina = sa_tx.ina[1];
-						vif.sig_inb = sa_tx.inb[1];
+						vif.sig_ina = transaction.operand_a[1];
+						vif.sig_inb = transaction.operand_b[1];
 
-						sa_tx.ina = sa_tx.ina << 1;
-						sa_tx.inb = sa_tx.inb << 1;
+						transaction.operand_a = transaction.operand_a << 1;
+						transaction.operand_b = transaction.operand_b << 1;
 						
-						counter = counter + 1;
-						if(counter==2) state = 2;
+						cycle_count = cycle_count + 1;
+						if(cycle_count==2) driver_state = 2;
 					end
 
 					2: begin
 						vif.sig_ina = 1'b0;
 						vif.sig_inb = 1'b0;
-						counter = counter + 1;
+						cycle_count = cycle_count + 1;
 
-						if(counter==6)
+						if(cycle_count==6)
 						begin
-							counter = 0;
-							state = 0;
+							cycle_count = 0;
+							driver_state = 0;
 							seq_item_port.item_done();
 						end
 					end

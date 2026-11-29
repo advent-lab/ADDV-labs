@@ -47,7 +47,7 @@ class serialalu_scoreboard extends uvm_scoreboard;
 	endtask: run
 
 	virtual function void compare();
-		if(expected_transaction.out == observed_transaction.out) begin
+		if(expected_transaction.result == observed_transaction.result) begin
 			`uvm_info("compare", {"Test: OK!"}, UVM_LOW);
 		end else begin
 			`uvm_info("compare", {"Test: Fail!"}, UVM_LOW);

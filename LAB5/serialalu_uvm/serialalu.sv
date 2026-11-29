@@ -14,19 +14,19 @@ module serialalu(
 		STATE_READ_SECOND = 2'd1,
 		STATE_OUTPUT = 2'd2
 	} state_t;
-	int counter;
+	int cycle_count;
 	state_t state;
-	logic [1:0] temp_a, temp_b;
-	logic [2:0] temp_out;
+	logic [1:0] operand_a_shift, operand_b_shift;
+	logic [2:0] result_shift;
 
 	// All registers update together on the clock edge using nonblocking assignments.
 	always_ff @(posedge clk) begin
 		if (!rst_n) begin
-			counter <= 0;
+			cycle_count <= 0;
 			state <= STATE_IDLE;
-			temp_a <= 2'b00;
-			temp_b <= 2'b00;
-			temp_out <= 3'b000;
+			operand_a_shift <= 2'b00;
+			operand_b_shift <= 2'b00;
+			result_shift <= 3'b000;
 			en_o <= 1'b0;
 			out <= 1'b0;
 		end
@@ -34,36 +34,36 @@ module serialalu(
 			case (state)
 				STATE_IDLE: begin
 					if (en_i) begin
-						temp_a <= {temp_a[0], ina};
-						temp_b <= {temp_b[0], inb};
-						counter <= counter + 1;
+						operand_a_shift <= {operand_a_shift[0], ina};
+						operand_b_shift <= {operand_b_shift[0], inb};
+						cycle_count <= cycle_count + 1;
 						state <= STATE_READ_SECOND;
 					end
 				end
 
 				STATE_READ_SECOND: begin
-					temp_a <= {temp_a[0], ina};
-					temp_b <= {temp_b[0], inb};
-					counter <= counter + 1;
+					operand_a_shift <= {operand_a_shift[0], ina};
+					operand_b_shift <= {operand_b_shift[0], inb};
+					cycle_count <= cycle_count + 1;
 
-					if (counter + 1 == 2) begin
-						temp_out <= {temp_a[0], ina} + {temp_b[0], inb};
+					if (cycle_count + 1 == 2) begin
+						result_shift <= {operand_a_shift[0], ina} + {operand_b_shift[0], inb};
 						state <= STATE_OUTPUT;
 					end
 				end
 
 				STATE_OUTPUT: begin
-					out <= temp_out[2];
-					temp_out <= {temp_out[1:0], 1'b0};
-					counter <= counter + 1;
+					out <= result_shift[2];
+					result_shift <= {result_shift[1:0], 1'b0};
+					cycle_count <= cycle_count + 1;
 
-					if (counter + 1 == 3)
+					if (cycle_count + 1 == 3)
 						en_o <= 1'b1;
-					if (counter + 1 == 4)
+					if (cycle_count + 1 == 4)
 						en_o <= 1'b0;
 
-					if (counter + 1 == 6) begin
-						counter <= 0;
+					if (cycle_count + 1 == 6) begin
+						cycle_count <= 0;
 						out <= 1'b0;
 						state <= STATE_IDLE;
 					end

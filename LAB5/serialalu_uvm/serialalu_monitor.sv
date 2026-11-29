@@ -19,40 +19,40 @@ class serialalu_output_monitor extends uvm_monitor;
 	endfunction: build_phase
 
 	task run_phase(uvm_phase phase);
-		integer counter_mon = 0, state = 0;
+		integer result_bit_count = 0, output_capture_state = 0;
 
-		serialalu_transaction sa_tx;
-		sa_tx = serialalu_transaction::type_id::create
-			(.name("sa_tx"), .contxt(get_full_name()));
+		serialalu_transaction observed_transaction;
+		observed_transaction = serialalu_transaction::type_id::create
+			(.name("observed_transaction"), .contxt(get_full_name()));
 
 		forever begin
 			@(posedge vif.sig_clock)
 			begin
 				if (!vif.sig_reset_n) begin
-					state = 0;
-					counter_mon = 0;
-					sa_tx.out = 3'b000;
+					output_capture_state = 0;
+					result_bit_count = 0;
+					observed_transaction.result = 3'b000;
 				end
 				else begin
 					if(vif.sig_en_o==1'b1)
 					begin
-						state = 3;
+						output_capture_state = 3;
 					end
 
-					if(state==3)
+					if(output_capture_state==3)
 					begin
-						sa_tx.out = sa_tx.out << 1;
-						sa_tx.out[0] = vif.sig_out;
+						observed_transaction.result = observed_transaction.result << 1;
+						observed_transaction.result[0] = vif.sig_out;
 
-						counter_mon = counter_mon + 1;
+						result_bit_count = result_bit_count + 1;
 
-						if(counter_mon==3)
+						if(result_bit_count==3)
 						begin
-							state = 0;
-							counter_mon = 0;
+							output_capture_state = 0;
+							result_bit_count = 0;
 
 							// Publish the three serial output bits as one transaction.
-							observed_ap.write(sa_tx);
+							observed_ap.write(observed_transaction);
 						end
 					end
 				end
@@ -69,16 +69,16 @@ class serialalu_input_monitor extends uvm_monitor;
 
 	virtual serialalu_if vif;
 
-	serialalu_transaction sa_tx;
+	serialalu_transaction expected_transaction;
 	
 	// Holds the sampled inputs used by the coverage group.
-	serialalu_transaction sa_tx_cg;
+	serialalu_transaction coverage_transaction;
 
 	// Cross the two operands to track which input combinations were exercised.
 	covergroup serialalu_cg;
-      		ina_cp:     coverpoint sa_tx_cg.ina;
-      		inb_cp:     coverpoint sa_tx_cg.inb;
-		cross ina_cp, inb_cp;
+      		operand_a_cp: coverpoint coverage_transaction.operand_a;
+      		operand_b_cp: coverpoint coverage_transaction.operand_b;
+		cross operand_a_cp, operand_b_cp;
 	endgroup: serialalu_cg
 
 	function new(string name, uvm_component parent);
@@ -95,53 +95,53 @@ class serialalu_input_monitor extends uvm_monitor;
 	endfunction: build_phase
 
 	task run_phase(uvm_phase phase);
-		integer counter_mon = 0, state = 0;
-		sa_tx = serialalu_transaction::type_id::create
-			(.name("sa_tx"), .contxt(get_full_name()));
+		integer operand_bit_count = 0, input_capture_state = 0;
+		expected_transaction = serialalu_transaction::type_id::create
+			(.name("expected_transaction"), .contxt(get_full_name()));
 
 		forever begin
 			@(posedge vif.sig_clock)
 			begin
 				if (!vif.sig_reset_n) begin
-					state = 0;
-					counter_mon = 0;
-					sa_tx.ina = 2'b00;
-					sa_tx.inb = 2'b00;
-					sa_tx.out = 3'b000;
+					input_capture_state = 0;
+					operand_bit_count = 0;
+					expected_transaction.operand_a = 2'b00;
+					expected_transaction.operand_b = 2'b00;
+					expected_transaction.result = 3'b000;
 				end
 				else begin
 					if(vif.sig_en_i==1'b1)
 					begin
-						state = 1;
-						sa_tx.ina = 2'b00;
-						sa_tx.inb = 2'b00;
-						sa_tx.out = 3'b000;
+						input_capture_state = 1;
+						expected_transaction.operand_a = 2'b00;
+						expected_transaction.operand_b = 2'b00;
+						expected_transaction.result = 3'b000;
 					end
 
-					if(state==1)
+					if(input_capture_state==1)
 					begin
-						sa_tx.ina = sa_tx.ina << 1;
-						sa_tx.inb = sa_tx.inb << 1;
+						expected_transaction.operand_a = expected_transaction.operand_a << 1;
+						expected_transaction.operand_b = expected_transaction.operand_b << 1;
 
-						sa_tx.ina[0] = vif.sig_ina;
-						sa_tx.inb[0] = vif.sig_inb;
+						expected_transaction.operand_a[0] = vif.sig_ina;
+						expected_transaction.operand_b[0] = vif.sig_inb;
 
-						counter_mon = counter_mon + 1;
+						operand_bit_count = operand_bit_count + 1;
 
-						if(counter_mon==2)
+						if(operand_bit_count==2)
 						begin
-							state = 0;
-							counter_mon = 0;
+							input_capture_state = 0;
+							operand_bit_count = 0;
 
 							// Predict the expected sum from the captured input bits.
 							predictor();
-							sa_tx_cg = sa_tx;
+							coverage_transaction = expected_transaction;
 
 							//Coverage
 							serialalu_cg.sample();
 
 							//Send the transaction to the analysis port
-							expected_ap.write(sa_tx);
+							expected_ap.write(expected_transaction);
 						end
 					end
 				end
@@ -150,6 +150,7 @@ class serialalu_input_monitor extends uvm_monitor;
 	endtask: run_phase
 
 	virtual function void predictor();
-		sa_tx.out = sa_tx.ina + sa_tx.inb;
+		expected_transaction.result =
+			expected_transaction.operand_a + expected_transaction.operand_b;
 	endfunction: predictor
 endclass: serialalu_input_monitor

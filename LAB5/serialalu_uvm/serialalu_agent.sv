@@ -5,10 +5,10 @@ class serialalu_agent extends uvm_agent;
 	uvm_analysis_port#(serialalu_transaction) observed_ap;
 	uvm_analysis_port#(serialalu_transaction) expected_ap;
 
-	serialalu_sequencer		sa_seqr;
-	serialalu_driver		sa_drvr;
-	serialalu_output_monitor	output_mon;
-	serialalu_input_monitor	input_mon;
+	serialalu_sequencer sequencer;
+	serialalu_driver driver;
+	serialalu_output_monitor output_monitor;
+	serialalu_input_monitor input_monitor;
 
 	function new(string name, uvm_component parent);
 		super.new(name, parent);
@@ -20,18 +20,20 @@ class serialalu_agent extends uvm_agent;
 		observed_ap = new(.name("observed_ap"), .parent(this));
 		expected_ap = new(.name("expected_ap"), .parent(this));
 
-		sa_seqr		= serialalu_sequencer::type_id::create(.name("sa_seqr"), .parent(this));
-		sa_drvr		= serialalu_driver::type_id::create(.name("sa_drvr"), .parent(this));
-		output_mon = serialalu_output_monitor::type_id::create(.name("output_mon"), .parent(this));
-		input_mon = serialalu_input_monitor::type_id::create(.name("input_mon"), .parent(this));
+		sequencer = serialalu_sequencer::type_id::create(.name("sequencer"), .parent(this));
+		driver = serialalu_driver::type_id::create(.name("driver"), .parent(this));
+		output_monitor = serialalu_output_monitor::type_id::create(
+			.name("output_monitor"), .parent(this));
+		input_monitor = serialalu_input_monitor::type_id::create(
+			.name("input_monitor"), .parent(this));
 	endfunction: build_phase
 
 	function void connect_phase(uvm_phase phase);
 		super.connect_phase(phase);
 		
 		// Route stimulus from the sequencer and observations to the environment.
-		sa_drvr.seq_item_port.connect(sa_seqr.seq_item_export);
-		output_mon.observed_ap.connect(observed_ap);
-		input_mon.expected_ap.connect(expected_ap);
+		driver.seq_item_port.connect(sequencer.seq_item_export);
+		output_monitor.observed_ap.connect(observed_ap);
+		input_monitor.expected_ap.connect(expected_ap);
 	endfunction: connect_phase
 endclass: serialalu_agent
