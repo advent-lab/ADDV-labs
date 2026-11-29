@@ -24,6 +24,7 @@ class serialalu_driver extends uvm_driver#(serialalu_transaction);
 		vif.sig_ina = 1'b0;
 		vif.sig_inb = 1'b0;
 		vif.sig_en_i = 1'b0;
+		wait (vif.sig_reset_n === 1'b1);
 
 		forever begin
 			if(counter==0)

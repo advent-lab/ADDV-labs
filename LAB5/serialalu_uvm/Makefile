@@ -8,7 +8,14 @@ SIMV = ./simv +UVM_VERBOSITY=$(UVM_VERBOSITY) \
 	+UVM_TESTNAME=$(TEST) +UVM_TR_RECORD +UVM_LOG_RECORD \
 	+verbose=1 +ntb_random_seed=244 -l vcs.log -cm line+cond+fsm+branch+tgl
 
-x:	comp run 
+x:	comp_n_sim_verilator
+TB_TOP = serialalu_tb_top
+UVM_HOME = /mnt/vault0/aaror112/addv/1800.2-2020.3.1/src
+
+comp_n_sim_verilator:
+	verilator -Wno-fatal --sv -j 4 +incdir+${UVM_HOME} +define+UVM_NO_DPI +incdir+. \
+	${UVM_HOME}/uvm_pkg.sv ${TB_TOP}.sv --top-module ${TB_TOP} --binary --trace
+	./obj_dir/V${TB_TOP} +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(UVM_VERBOSITY)
 
 comp:
 	$(VCS) +incdir+. serialalu_tb_top.sv

@@ -27,25 +27,32 @@ class serialalu_monitor_before extends uvm_monitor;
 		forever begin
 			@(posedge vif.sig_clock)
 			begin
-				if(vif.sig_en_o==1'b1)
-				begin
-					state = 3;
+				if (!vif.sig_reset_n) begin
+					state = 0;
+					counter_mon = 0;
+					sa_tx.out = 3'b000;
 				end
-
-				if(state==3)
-				begin
-					sa_tx.out = sa_tx.out << 1;
-					sa_tx.out[0] = vif.sig_out;
-
-					counter_mon = counter_mon + 1;
-
-					if(counter_mon==3)
+				else begin
+					if(vif.sig_en_o==1'b1)
 					begin
-						state = 0;
-						counter_mon = 0;
+						state = 3;
+					end
 
-						//Send the transaction to the analysis port
-						mon_ap_before.write(sa_tx);
+					if(state==3)
+					begin
+						sa_tx.out = sa_tx.out << 1;
+						sa_tx.out[0] = vif.sig_out;
+
+						counter_mon = counter_mon + 1;
+
+						if(counter_mon==3)
+						begin
+							state = 0;
+							counter_mon = 0;
+
+							//Send the transaction to the analysis port
+							mon_ap_before.write(sa_tx);
+						end
 					end
 				end
 			end
@@ -93,38 +100,47 @@ class serialalu_monitor_after extends uvm_monitor;
 		forever begin
 			@(posedge vif.sig_clock)
 			begin
-				if(vif.sig_en_i==1'b1)
-				begin
-					state = 1;
+				if (!vif.sig_reset_n) begin
+					state = 0;
+					counter_mon = 0;
 					sa_tx.ina = 2'b00;
 					sa_tx.inb = 2'b00;
 					sa_tx.out = 3'b000;
 				end
-
-				if(state==1)
-				begin
-					sa_tx.ina = sa_tx.ina << 1;
-					sa_tx.inb = sa_tx.inb << 1;
-
-					sa_tx.ina[0] = vif.sig_ina;
-					sa_tx.inb[0] = vif.sig_inb;
-
-					counter_mon = counter_mon + 1;
-
-					if(counter_mon==2)
+				else begin
+					if(vif.sig_en_i==1'b1)
 					begin
-						state = 0;
-						counter_mon = 0;
+						state = 1;
+						sa_tx.ina = 2'b00;
+						sa_tx.inb = 2'b00;
+						sa_tx.out = 3'b000;
+					end
 
-						//Predict the result
-						predictor();
-						sa_tx_cg = sa_tx;
+					if(state==1)
+					begin
+						sa_tx.ina = sa_tx.ina << 1;
+						sa_tx.inb = sa_tx.inb << 1;
 
-						//Coverage
-						serialalu_cg.sample();
+						sa_tx.ina[0] = vif.sig_ina;
+						sa_tx.inb[0] = vif.sig_inb;
 
-						//Send the transaction to the analysis port
-						mon_ap_after.write(sa_tx);
+						counter_mon = counter_mon + 1;
+
+						if(counter_mon==2)
+						begin
+							state = 0;
+							counter_mon = 0;
+
+							//Predict the result
+							predictor();
+							sa_tx_cg = sa_tx;
+
+							//Coverage
+							serialalu_cg.sample();
+
+							//Send the transaction to the analysis port
+							mon_ap_after.write(sa_tx);
+						end
 					end
 				end
 			end

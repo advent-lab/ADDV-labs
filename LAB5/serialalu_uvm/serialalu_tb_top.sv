@@ -7,9 +7,11 @@ module serialalu_tb_top;
 
 	//Interface declaration
 	serialalu_if vif();
+	logic clk = 1'b0;
 
 	//Connects the Interface to the DUT
 	serialalu dut(vif.sig_clock,
+			vif.sig_reset_n,
 			vif.sig_en_i,
 			vif.sig_ina,
 			vif.sig_inb,
@@ -27,18 +29,22 @@ module serialalu_tb_top;
 		run_test();
 	end
 
-	//Variable initialization
+	//Clock generation
+	always #5 clk = ~clk;
+	always_comb vif.sig_clock = clk;
+
 	initial begin
-		vif.sig_clock <= 1'b1;
+		vif.sig_reset_n = 1'b0;
+		repeat (2) @(posedge vif.sig_clock);
+		@(negedge vif.sig_clock);
+		vif.sig_reset_n = 1'b1;
 	end
 
-	//Clock generation
-	always
-		#5 vif.sig_clock = ~vif.sig_clock;
-
 	initial begin
-		$fsdbDumpfile("novas.fsdb");
-		$fsdbDumpvars(0, serialalu_tb_top);
+		//$fsdbDumpfile("novas.fsdb");
+		//$fsdbDumpvars(0, serialalu_tb_top);
+		$dumpfile("waves.vcd");
+		$dumpvars(0, serialalu_tb_top);
 	end
 
 endmodule
