@@ -16,67 +16,43 @@ class serialalu_driver extends uvm_driver#(serialalu_transaction);
 	endfunction: build_phase
 
 	task run_phase(uvm_phase phase);
-		drive();
-	endtask: run_phase
-
-	virtual task drive();
 		serialalu_transaction transaction;
-		bit [1:0] operand_a_shift, operand_b_shift;
-		integer cycle_count = 0, driver_state = 0;
-		vif.sig_ina = 1'b0;
-		vif.sig_inb = 1'b0;
-		vif.sig_en_i = 1'b0;
+
+		vif.sig_ina <= 1'b0;
+		vif.sig_inb <= 1'b0;
+		vif.sig_en_i <= 1'b0;
+
 		// Do not begin a transaction until the top-level reset has been released.
 		wait (vif.sig_reset_n === 1'b1);
 
 		forever begin
-			if(cycle_count==0)
-			begin
-				seq_item_port.get_next_item(transaction);
-				operand_a_shift = transaction.operand_a;
-				operand_b_shift = transaction.operand_b;
-			end
-
-			@(posedge vif.sig_clock)
-			begin
-				if(cycle_count==0)
-				begin
-					vif.sig_en_i = 1'b1;
-					driver_state = 1;
-				end
-
-				if(cycle_count==1)
-				begin
-					vif.sig_en_i = 1'b0;
-				end
-
-				case(driver_state)
-					1: begin
-						// Send the most-significant operand bit first.
-						vif.sig_ina = operand_a_shift[1];
-						vif.sig_inb = operand_b_shift[1];
-
-						operand_a_shift = operand_a_shift << 1;
-						operand_b_shift = operand_b_shift << 1;
-						
-						cycle_count = cycle_count + 1;
-						if(cycle_count==2) driver_state = 2;
-					end
-
-					2: begin
-						vif.sig_ina = 1'b0;
-						vif.sig_inb = 1'b0;
-						cycle_count = cycle_count + 1;
-
-						if(cycle_count==6)
-						begin
-							cycle_count = 0;
-							driver_state = 0;
-							seq_item_port.item_done();
-						end
-					end
-				endcase
-			end
+			seq_item_port.get_next_item(transaction);
+			drive_transaction(transaction);
+			seq_item_port.item_done();
 		end
-	endtask: drive
+	endtask: run_phase
+
+	virtual task drive_transaction(serialalu_transaction transaction);
+		bit [1:0] operand_a_shift, operand_b_shift;
+		operand_a_shift = transaction.operand_a;
+		operand_b_shift = transaction.operand_b;
+
+		// Send the two operand bits, MSB first, with en_i asserted for the first.
+		@(negedge vif.sig_clock);
+		vif.sig_en_i <= 1;
+		vif.sig_ina <= operand_a_shift[1];
+		vif.sig_inb <= operand_b_shift[1];
+
+		@(negedge vif.sig_clock);
+		vif.sig_en_i <= 0;
+		vif.sig_ina <= operand_a_shift[0];
+		vif.sig_inb <= operand_b_shift[0];
+
+		// Allow the DUT to finish shifting its result and return to idle.
+		repeat (4) begin
+			@(negedge vif.sig_clock);
+			vif.sig_ina <= 1'b0;
+			vif.sig_inb <= 1'b0;
+		end
+	endtask: drive_transaction
 endclass: serialalu_driver

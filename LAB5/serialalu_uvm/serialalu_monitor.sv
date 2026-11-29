@@ -1,4 +1,4 @@
-// Observes the DUT's serial output and publishes the assembled result.
+// Samples registered outputs after their posedge updates and publishes the result.
 class serialalu_output_monitor extends uvm_monitor;
 	`uvm_component_utils(serialalu_output_monitor)
 
@@ -24,7 +24,7 @@ class serialalu_output_monitor extends uvm_monitor;
 		serialalu_transaction observed_transaction;
 
 		forever begin
-			@(posedge vif.sig_clock)
+			@(negedge vif.sig_clock)
 			begin
 				if (!vif.sig_reset_n) begin
 					output_capture_state = 0;

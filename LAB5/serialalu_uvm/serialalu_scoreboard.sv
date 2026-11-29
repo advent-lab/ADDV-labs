@@ -51,7 +51,7 @@ class serialalu_scoreboard extends uvm_scoreboard;
 		if(expected_transaction.result == observed_transaction.result) begin
 			`uvm_info("compare", {"Test: OK!"}, UVM_LOW);
 		end else begin
-			`uvm_info("compare", {"Test: Fail!"}, UVM_LOW);
+			`uvm_error("compare", {"Test: Fail!"});
 		end
 	endfunction: compare
 endclass: serialalu_scoreboard
