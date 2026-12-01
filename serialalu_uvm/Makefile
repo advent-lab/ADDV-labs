@@ -59,10 +59,10 @@ iverilog:
 	$(VVP) $(IVERILOG_OUT)
 
 # Re-run the Icarus smoke test, then open its VCD waveform.
-gtkwave: iverilog
+gtkwave: 
 	$(GTKWAVE) $(WAVE_FILE)
 
-surfer: iverilog
+surfer: 
 	$(SURFER) $(WAVE_FILE)
 
 clean:
