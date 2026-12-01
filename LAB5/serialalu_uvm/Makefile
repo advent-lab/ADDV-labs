@@ -9,7 +9,9 @@ SURFER ?= surfer
 IVERILOG_OUT = serialalu_iverilog
 WAVE_FILE = waves.vcd
 TB_TOP = serialalu_tb_top
-UVM_HOME = /mnt/vault0/aaror112/addv/1800.2-2020.3.1/src
+UVM_HOME = ./../UVM
+UVM_PKG ?= $(UVM_HOME)/uvm_pkg_all_v2020_3_1_nodpi.svh
+
 
 .PHONY: iverilog gtkwave surfer
 VCS =	$(VCS_HOME)/bin/vcs -full64 -sverilog -timescale=1ns/1ns \
@@ -44,7 +46,7 @@ gui:
 # Compile and run the testbench with Verilator's binary backend.
 verilator:
 	${VERILATOR} -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC --assert --coverage --sv -j 4 +incdir+${UVM_HOME} +define+UVM_NO_DPI +incdir+. \
-	${UVM_HOME}/uvm_pkg.sv ${TB_TOP}.sv --top-module ${TB_TOP} --binary --trace
+	${UVM_PKG} ${TB_TOP}.sv --top-module ${TB_TOP} --binary --trace
 	./obj_dir/V${TB_TOP} +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(UVM_VERBOSITY)
 
 verilator_cov:
