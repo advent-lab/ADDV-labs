@@ -38,6 +38,6 @@ unset VERILATOR_ROOT
 
 unset -f asu_eda_prepend_path asu_eda_prepend_variable
 
-export PATH=$HOME/gcc14/opt/rh/gcc-toolset-14/root/usr/bin:$PATH
-export LD_LIBRARY_PATH=$HOME/gcc14/opt/rh/gcc-toolset-14/root/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+export PATH=/usr/local2/ADDV/gcc14/opt/rh/gcc-toolset-14/root/usr/bin:$PATH
+export LD_LIBRARY_PATH=/usr/local2/ADDV/gcc14/opt/rh/gcc-toolset-14/root/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 

@@ -9,7 +9,7 @@ SURFER ?= surfer
 IVERILOG_OUT = serialalu_iverilog
 WAVE_FILE = waves.vcd
 TB_TOP = serialalu_tb_top
-UVM_HOME = ./../../UVM
+UVM_HOME = ./../UVM
 UVM_PKG ?= $(UVM_HOME)/uvm_pkg_all_v2020_3_1_nodpi.svh
 
 

@@ -19,7 +19,7 @@ interface serialalu_if;
 
 	property p_start_to_en_o_latency;
 		@(posedge sig_clock) disable iff (!sig_reset_n)
-			sig_en_i |-> ##5 sig_en_o;
+			sig_en_i |-> ##3 sig_en_o;
 	endproperty: p_start_to_en_o_latency
 
 	assert property (p_start_to_en_o_latency)
