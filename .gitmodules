@@ -1,0 +1,12 @@
+[submodule "LAB3/DSP48E1-FP"]
+	path = LAB3/DSP48E1-FP
+	url = https://github.com/itsruthwik/DSP48E1-FP.git
+[submodule "LAB3/APB-Slave"]
+	path = LAB3/APB-Slave
+	url = https://github.com/maomran/APB-Slave.git
+[submodule "LAB5/MIPS-Simulator"]
+	path = LAB5/MIPS-Simulator
+	url = https://github.com/viggu3sd/MIPS-Simulator.git
+[submodule "LAB6/apb_vip"]
+	path = LAB6/apb_vip
+	url = https://github.com/asveske/apb_vip.git
