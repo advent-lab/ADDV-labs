@@ -13,7 +13,7 @@ UVM_HOME = ./../UVM
 UVM_PKG ?= $(UVM_HOME)/uvm_pkg_all_v2020_3_1_nodpi.svh
 
 
-.PHONY: iverilog gtkwave surfer
+.PHONY: iverilog gtkwave surfer verilator verilator_cov
 VCS =	$(VCS_HOME)/bin/vcs -full64 -sverilog -timescale=1ns/1ns \
 	-ntb_opts uvm -debug_access+all -kdb -lca \
 	-cm line+cond+fsm+branch+tgl -l comp.log 
@@ -45,12 +45,12 @@ gui:
 
 # Compile and run the testbench with Verilator's binary backend.
 verilator:
-	${VERILATOR} -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC --assert --coverage --sv -j 4 +incdir+${UVM_HOME} +define+UVM_NO_DPI +incdir+. \
+	${VERILATOR} -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC --assert --coverage-user --sv -j 4 +incdir+${UVM_HOME} +define+UVM_NO_DPI +incdir+. \
 	${UVM_PKG} ${TB_TOP}.sv --top-module ${TB_TOP} --binary --trace
 	./obj_dir/V${TB_TOP} +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(UVM_VERBOSITY)
 
-verilator_cov:
-	verilator_coverage --report summary coverage.dat
+verilator_cov: verilator
+	verilator_coverage --report hierarchy coverage.dat > cov.report.tmp && mv cov.report.tmp cov.report
 
 # Run a standalone RTL smoke test; Icarus does not support UVM.
 iverilog:
