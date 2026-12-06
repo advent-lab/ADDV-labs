@@ -25,8 +25,11 @@ $(ASSERTION_BINARY): assertion_examples.sv
 
 $(COVERAGE_BINARY): coverage_examples.sv
 	mkdir -p $(BUILD_DIR)/coverage
-	$(VERILATOR) --binary --timing --coverage --sv --Mdir $(BUILD_DIR)/coverage \
+	$(VERILATOR) --binary --timing --coverage-user --sv --Mdir $(BUILD_DIR)/coverage \
 		--top-module coverage_examples $<
+
+verilator_cov: 
+	verilator_coverage --report hierarchy ${BUILD_DIR}/coverage/coverage.dat > ${BUILD_DIR}/coverage/cov.report.tmp && mv ${BUILD_DIR}/coverage/cov.report.tmp ${BUILD_DIR}/coverage/cov.report
 
 randomization: $(RANDOMIZATION_BINARY)
 	cd $(BUILD_DIR)/randomization && VERILATOR_SOLVER="$(VERILATOR_SOLVER)" ./Vrandomization_examples
